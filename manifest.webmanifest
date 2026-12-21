@@ -1,0 +1,17 @@
+{
+  "name": "Planner EFP",
+  "short_name": "Planner EFP",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8ee",
+  "theme_color": "#fff8ee",
+  "icons": [
+    {
+      "src": "./images/image%20icon%20planner%20efp.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

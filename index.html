@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner EFP">
+<title>Planner EFP</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./images/image%20icon%20planner%20efp.png">
+
+<style>
+@font-face{font-family:OpenSans;src:url("./fonts/OpenSans-Regular.ttf");font-weight:400}
+@font-face{font-family:OpenSans;src:url("./fonts/OpenSans-SemiBold.ttf");font-weight:600}
+@font-face{font-family:OpenSans;src:url("./fonts/OpenSans-Bold.ttf");font-weight:700}
+
+:root{
+  --cream:#fff8ee;
+  --paper:#fbf4e9;
+  --navy:#263d5a;
+  --blue:#405b78;
+  --soft-blue:#e9eef1;
+  --field:#eeece7;
+  --line:#d9d4cb;
+  --muted:#737b83;
+  --coral:#d77969;
+  --white:#fffdfa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--navy);font:16px/1.45 OpenSans,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--blue);outline-offset:2px
+}
+.page{width:min(100%,760px);min-height:100dvh;margin:auto;padding:14px 18px 24px}
+.topbar{display:flex;align-items:center;justify-content:space-between;min-height:42px}
+.lang-switch{display:flex;gap:6px}
+.lang-switch button{padding:5px 10px;border:1px solid var(--navy);border-radius:8px;background:transparent}
+.lang-switch button.selected{background:var(--navy);color:#fff}
+.menu-open{border:0;background:transparent;color:var(--navy);font-size:29px}
+.logo{display:block;max-width:210px;max-height:75px;object-fit:contain;object-position:left}
+.brand{min-height:76px;display:flex;align-items:center}
+h1{font-size:25px;margin:7px 0 12px}
+.month-row{display:flex;gap:8px;margin-bottom:18px}
+.month-row select{flex:1;min-width:0;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--white)}
+.open-month{padding:0 17px;border:0;border-radius:11px;background:var(--navy);color:white;font-weight:700}
+.today-date{margin:0 0 12px;color:var(--muted);font-size:14px}
+.home-sections{display:grid;gap:12px}
+.home-card{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+.home-toggle{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  padding:0;border:0;background:transparent;text-align:left;
+  color:var(--navy);font-size:18px;font-weight:700
+}
+.home-chevron{margin-left:10px;transition:transform .15s}
+.home-toggle[aria-expanded="true"] .home-chevron{transform:rotate(180deg)}
+.home-content{padding-top:8px}
+.today-label{display:inline-block;margin-left:5px;padding:2px 8px;border-radius:20px;background:var(--soft-blue);font-size:12px;font-weight:700}
+.home-item{padding:8px 0;border-top:1px solid var(--line)}
+.home-item:first-of-type{border-top:0}
+.home-item-date{font-size:13px;font-weight:700}
+.home-item-text{white-space:pre-wrap}
+.home-empty{color:var(--muted);font-size:14px}
+.month-heading{margin:2px 0 8px;font-size:25px;font-weight:700}
+.week-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}
+.week-controls select{min-width:125px;height:42px;padding:7px 10px;border:1px solid var(--line);border-radius:11px;background:var(--white)}
+.day-nav{display:flex;align-items:center;gap:10px}
+.day-nav button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--white);font-size:23px}
+.day-title{margin:5px 0 12px;font-size:21px;font-weight:700}
+.day-scroll{
+  height:calc(100dvh - 242px);min-height:390px;overflow-y:auto;
+  scroll-snap-type:y mandatory;overscroll-behavior:contain;padding-bottom:12px
+}
+.day-block{
+  height:100%;min-height:100%;margin:0 0 12px;padding:15px;
+  border:1px solid var(--line);border-radius:16px;background:var(--white);
+  display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always
+}
+.block-title{margin:0 0 9px;font-size:18px}
+.block-help{margin:-4px 0 10px;color:var(--muted);font-size:13px}
+.day-entry{
+  flex:1;width:100%;min-height:210px;resize:none;padding:14px;
+  border:1px solid var(--line);border-radius:12px;background:var(--field);line-height:1.6
+}
+.block-counter{margin-top:7px;color:var(--muted);font-size:12px;text-align:right}
+.shade{position:fixed;z-index:10;inset:0;background:#0005}
+.drawer{
+  position:fixed;z-index:11;top:0;right:0;width:min(410px,93vw);height:100dvh;
+  display:flex;flex-direction:column;padding:15px;border-left:3px solid var(--navy);
+  background:var(--cream)
+}
+.drawer-head{display:flex;justify-content:space-between;align-items:center}
+.drawer-head h2{margin:0;font-size:23px}
+.close-menu{border:0;background:transparent;font-size:29px}
+.drawer-scroll{min-height:0;flex:1;overflow:auto}
+.menu-section{border-bottom:1px solid var(--line)}
+.section-toggle{
+  display:flex;align-items:center;gap:9px;width:100%;padding:12px 2px;
+  border:0;background:transparent;text-align:left;font-size:17px;font-weight:700
+}
+.arrow{display:inline-block;transition:transform .15s}
+.section-toggle[aria-expanded=true] .arrow{transform:rotate(90deg)}
+.section-panel{padding:0 0 12px}
+.month-menu-row{display:flex;align-items:center;gap:8px;margin:7px 0}
+.month-menu-name{flex:1;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--white);text-align:left}
+.month-menu-name.current{font-weight:700;border-color:var(--navy)}
+.check{width:19px;height:19px;accent-color:var(--navy)}
+.delete-months{
+  width:100%;min-height:44px;margin-top:9px;border:0;border-radius:10px;
+  background:var(--coral);color:white;font-weight:700
+}
+.menu-date-jump{display:flex;gap:7px;margin:8px 0}
+.menu-date-jump input{flex:1;min-width:0}
+.menu-date-jump button{padding:8px 11px;border:1px solid var(--blue);border-radius:9px;background:transparent}
+.summary-row{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--white);margin:7px 0}
+.summary-date{font-size:13px;font-weight:700}
+.summary-edit{width:100%;min-height:54px;margin-top:5px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--field);resize:vertical}
+.summary-open{margin-top:5px;border:0;background:transparent;color:var(--blue);text-decoration:underline}
+.notes-global{width:100%;min-height:180px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--field);resize:vertical}
+.no-data{color:var(--muted);font-size:14px}
+dialog{width:min(420px,calc(100% - 28px));border:0;border-radius:17px;padding:20px;background:var(--cream);color:var(--navy)}
+dialog::backdrop{background:#0006}
+.dialog-actions{display:flex;gap:9px;margin-top:17px}
+.dialog-actions button{flex:1;min-height:44px;border:0;border-radius:10px}
+.btn-back{background:var(--soft-blue)}
+.btn-danger{background:var(--coral);color:white;font-weight:700}
+.toast{position:fixed;z-index:20;bottom:18px;left:50%;transform:translateX(-50%);max-width:calc(100% - 30px);padding:10px 15px;border-radius:10px;background:var(--navy);color:white}
+@media(max-width:520px){
+  .page{padding:10px 13px 18px}
+  .day-scroll{height:calc(100dvh - 225px);min-height:350px}
+  .day-block{padding:12px}
+  h1,.month-heading{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+<main class="page" id="home">
+  <div class="topbar">
+    <div class="lang-switch">
+      <button data-lang="fr">FR</button>
+      <button data-lang="en">EN</button>
+    </div>
+    <button class="menu-open" id="menuOpen" aria-label="Menu">☰</button>
+  </div>
+  <header class="brand">
+    <img class="logo" src="./images/logo%20planner%20efp.png" alt="Planner EFP">
+  </header>
+  <h1 data-t="chooseMonth"></h1>
+  <div class="month-row">
+    <select id="homeMonth" aria-label="Choisis un mois"></select>
+    <button class="open-month" id="openMonth" data-t="open"></button>
+  </div>
+  <p class="today-date" id="todayDate"></p>
+  <div class="home-sections" id="homeSections"></div>
+</main>
+
+<main class="page" id="monthPage" hidden>
+  <div class="topbar">
+    <button class="menu-open" id="backHome" aria-label="Accueil">‹</button>
+    <button class="menu-open" id="menuOpenMonth" aria-label="Menu">☰</button>
+  </div>
+  <header class="brand">
+    <img class="logo" src="./images/logo%20planner%20efp.png" alt="Planner EFP">
+  </header>
+  <h1 class="month-heading" id="monthHeading"></h1>
+  <div class="week-controls">
+    <select id="weekSelect" aria-label="Semaine"></select>
+    <div class="day-nav">
+      <button id="prevDay" aria-label="Jour précédent">‹</button>
+      <button id="nextDay" aria-label="Jour suivant">›</button>
+    </div>
+  </div>
+  <div class="day-title" id="dayTitle"></div>
+  <div class="day-scroll" id="dayScroll"></div>
+</main>
+
+<div class="shade" id="shade" hidden></div>
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawer-head">
+    <h2 data-t="menu"></h2>
+    <button class="close-menu" id="closeMenu">×</button>
+  </div>
+  <div class="lang-switch">
+    <button data-lang="fr">FR</button>
+    <button data-lang="en">EN</button>
+  </div>
+  <div class="drawer-scroll">
+    <section class="menu-section">
+      <button class="section-toggle" data-section="months" aria-expanded="false">
+        <span class="arrow">›</span><span data-t="months"></span>
+      </button>
+      <div class="section-panel" id="panel-months" hidden>
+        <div id="menuMonths"></div>
+        <button class="delete-months" id="deleteMonths" data-t="deleteSelectedMonths"></button>
+      </div>
+    </section>
+    <div id="otherSections"></div>
+  </div>
+</aside>
+
+<dialog id="confirmMonths">
+  <p data-t="sure"></p>
+  <div class="dialog-actions">
+    <button class="btn-back" id="cancelMonthDelete" data-t="back"></button>
+    <button class="btn-danger" id="confirmMonthDelete" data-t="delete"></button>
+  </div>
+</dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const I18N={
+fr:{
+  chooseMonth:"Choisis un mois",open:"Ouvrir",menu:"Menu",months:"Mois",
+  deleteSelectedMonths:"Supprimer les mois sélectionnés",sure:"Es-tu sûr ?",back:"Retour",delete:"Supprimer",
+  courses:"Cours",homework:"Devoirs",exams:"Examens",internship:"Stages",
+  todo:"Choses à faire",appointments:"Rdv",job:"Jobs",notes:"Notes",
+  noUpcoming:"Aucun élément à venir.",today:"Aujourd’hui",
+  dayHelp:"Tu peux écrire directement dans cette case. Les changements sont enregistrés sur cet appareil.",
+  globalNoteHelp:"Cette note globale est indépendante des notes quotidiennes.",
+  types:{
+    courses:"Cours",homework:"Devoirs",exams:"Examens",internship:"Stages",
+    todo:"Choses à faire",appointments:"Rdv",job:"Jobs",dailyNotes:"Note du jour"
+  },
+  weekday:["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],
+  monthNames:["janvier","février","mars","avril","mai","juin"],
+  week:"Semaine",goToDate:"Ouvrir",noEntries:"Aucune entrée pour l’instant."
+},
+en:{
+  chooseMonth:"Choose a month",open:"Open",menu:"Menu",months:"Months",
+  deleteSelectedMonths:"Delete selected months",sure:"Are you sure?",back:"Back",delete:"Delete",
+  courses:"Classes",homework:"Homework",exams:"Exams",internship:"Internships",
+  todo:"Things to do",appointments:"Appointments",job:"Jobs",notes:"Notes",
+  noUpcoming:"Nothing upcoming.",today:"Today",
+  dayHelp:"Type directly into this box. Changes are saved on this device.",
+  globalNoteHelp:"This global note is separate from daily notes.",
+  types:{
+    courses:"Classes",homework:"Homework",exams:"Exams",internship:"Internships",
+    todo:"Things to do",appointments:"Appointments",job:"Jobs",dailyNotes:"Daily note"
+  },
+  weekday:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+  monthNames:["January","February","March","April","May","June"],
+  week:"Week",goToDate:"Open",noEntries:"No entries yet."
+}};
+
+const MONTHS=["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06"];
+const LIST_TYPES=["courses","homework","exams","internship","todo","appointments","job"];
+const DAILY_KEY="planner-efp-local-v1";
+const GLOBAL_NOTE_KEY="planner-efp-global-note-v1";
+const $=s=>document.querySelector(s);
+
+let lang=localStorage.getItem("planner-efp-language")||"fr";
+let state;
+try{state=JSON.parse(localStorage.getItem(DAILY_KEY))}catch{}
+if(!state||typeof state!=="object")state={deletedMonths:[],daily:{}};
+if(!Array.isArray(state.deletedMonths))state.deletedMonths=[];
+if(!state.daily||typeof state.daily!=="object")state.daily={};
+
+let chosenMonth="2027-01";
+let activeMonth="2027-01";
+let selectedDate="2027-01-04";
+let selectedWeek=0;
+let selectedMonthsToDelete=new Set();
+let expandedHomeSections=new Set();
+let globalNote=localStorage.getItem(GLOBAL_NOTE_KEY)||"";
+
+const seededCourses={
+"2027-01-07":"13:30–17:00 · Conception graphique",
+"2027-01-11":"09:30–13:00 · Outils/méthode graphic designer",
+"2027-01-14":"09:30–13:00 · Comptabilité-gestion\n13:30–17:00 · Atelier",
+"2027-01-21":"09:30–13:00 · Comptabilité-gestion\n13:30–17:00 · Conception graphique",
+"2027-01-25":"09:30–13:00 · Outils/méthode graphic designer",
+"2027-01-28":"09:30–13:00 · Comptabilité-gestion",
+"2027-02-04":"09:30–13:00 · Comptabilité-gestion",
+"2027-02-08":"09:30–13:00 · Outils/méthode graphic designer",
+"2027-02-11":"09:30–13:00 · Conception prépresse\n13:30–17:00 · Conception graphique",
+"2027-02-15":"13:30–17:00 · Conception prépresse",
+"2027-02-18":"13:30–17:00 · Atelier",
+"2027-02-22":"09:30–13:00 · Conception prépresse",
+"2027-02-25":"09:30–13:00 · Conception graphique",
+"2027-03-11":"09:30–13:00 · Atelier\n13:30–17:00 · Créativité et communication",
+"2027-03-15":"09:30–13:00 · Outils/méthode graphic designer",
+"2027-03-22":"13:30–17:00 · Conception prépresse",
+"2027-03-25":"09:30–13:00 · Conception graphique\n13:30–17:00 · Atelier",
+"2027-04-01":"09:30–13:00 · Conception prépresse\n13:30–17:00 · Créativité et communication",
+"2027-04-08":"09:30–13:00 · Conception graphique\n13:30–17:00 · Créativité et communication",
+"2027-04-12":"09:30–13:00 · Outils/méthode graphic designer",
+"2027-04-15":"09:30–13:00 · Conception graphique\n13:30–17:00 · Atelier",
+"2027-04-19":"09:30–13:00 · Conception prépresse\n13:30–17:00 · Création d'entreprise, droit et législation",
+"2027-04-22":"09:30–13:00 · Atelier",
+"2027-04-29":"09:30–13:00 · Atelier",
+"2027-05-10":"09:30–13:00 · Conception prépresse\n13:30–17:00 · Création d'entreprise, droit et législation",
+"2027-05-13":"09:30–13:00 · Conception graphique\n13:30–17:00 · Atelier",
+"2027-05-20":"09:30–13:00 · Conception graphique\n13:30–17:00 · Créativité et communication",
+"2027-05-24":"13:30–17:00 · Création d'entreprise, droit et législation",
+"2027-05-27":"09:30–13:00 · Conception graphique\n13:30–17:00 · Atelier",
+"2027-05-31":"13:30–17:00 · Création d'entreprise, droit et législation",
+"2027-06-03":"09:30–13:00 · Conception graphique\n13:30–17:00 · Créativité et communication",
+"2027-06-07":"13:30–17:00 · Création d'entreprise, droit et législation",
+"2027-06-10":"09:30–13:00 · Conception graphique",
+"2027-06-14":"13:30–17:00 · Création d'entreprise, droit et législation"
+};
+
+const seededExams={
+"2027-02-18":"09:30–13:00 · Comptabilité et gestion",
+"2027-04-26":"09:30–13:00 · Outils/méthode graphic designer",
+"2027-05-24":"09:30–13:00 · Conception prépresse",
+"2027-06-10":"13:30–17:00 · Atelier",
+"2027-06-17":"09:30–13:00 · Conception graphique\n13:30–17:00 · Créativité et communication",
+"2027-06-21":"13:30–15:10 · Création d'entreprise, droit et législation"
+};
+
+function t(key){return I18N[lang][key]||I18N.fr[key]||key}
+function save(){localStorage.setItem(DAILY_KEY,JSON.stringify(state))}
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]))
+}
+function dateObj(key){
+  const [year,month,day]=key.split("-").map(Number);
+  return new Date(year,month-1,day,12)
+}
+function dateKey(date){
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`
+}
+function localToday(){return dateKey(new Date())}
+function monthKey(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`}
+function availableMonths(){return MONTHS.filter(month=>!state.deletedMonths.includes(month))}
+function monthName(key){
+  const [year,month]=key.split("-").map(Number);
+  return `${I18N[lang].monthNames[month-1]} ${year}`
+}
+function fullDate(key){
+  const date=dateObj(key);
+  return `${I18N[lang].weekday[date.getDay()]} ${date.getDate()} ${I18N[lang].monthNames[date.getMonth()]} ${date.getFullYear()}`
+}
+function toast(message){
+  const box=$("#toast");
+  box.textContent=message;
+  box.hidden=false;
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>box.hidden=true,2200)
+}
+function dataFor(key){
+  if(!state.daily[key])state.daily[key]={};
+  return state.daily[key]
+}
+function getSlot(key,type){return dataFor(key)[type]||""}
+function setSlot(key,type,value){dataFor(key)[type]=value;save()}
+
+function seedIfNeeded(){
+  if(localStorage.getItem("planner-efp-seeded-v1"))return;
+  Object.entries(seededCourses).forEach(([date,value])=>setSlot(date,"courses",value));
+  Object.entries(seededExams).forEach(([date,value])=>setSlot(date,"exams",value));
+  for(let day=1;day<=7;day++){
+    setSlot(`2027-03-${String(day).padStart(2,"0")}`,"courses","VACANCES")
+  }
+  localStorage.setItem("planner-efp-seeded-v1","yes")
+}
+
+function renderMonthSelect(){
+  $("#homeMonth").innerHTML=availableMonths().map(month=>
+    `<option value="${month}" ${month===chosenMonth?"selected":""}>${esc(monthName(month))}</option>`
+  ).join("")
+}
+
+function renderHome(){
+  const today=localToday();
+  $("#todayDate").textContent=
+    `${lang==="fr"?"Aujourd’hui : ":"Today: "}${fullDate(today)}`;
+
+  const listCards=LIST_TYPES.map(type=>{
+    const dates=Object.keys(state.daily).filter(date=>
+      date>=today &&
+      state.daily[date]?.[type] &&
+      String(state.daily[date][type]).trim() &&
+      availableMonths().includes(monthKey(dateObj(date)))
+    ).sort();
+
+    const todayHas=dates.includes(today);
+    const isOpen=expandedHomeSections.has(type);
+
+    return `<section class="home-card">
+      <button class="home-toggle"
+              type="button"
+              data-home-toggle="${type}"
+              aria-expanded="${isOpen}">
+        <span>
+          ${esc(I18N[lang].types[type])}
+          ${todayHas?`<span class="today-label">${esc(t("today"))}</span>`:""}
+        </span>
+        <span class="home-chevron">⌄</span>
+      </button>
+      <div class="home-content" data-home-content="${type}" ${isOpen?"":"hidden"}>
+        ${dates.length
+          ? dates.map(date=>`<div class="home-item">
+              <div class="home-item-date">${esc(fullDate(date))}</div>
+              <div class="home-item-text">${esc(getSlot(date,type))}</div>
+            </div>`).join("")
+          : `<div class="home-empty">${esc(t("noUpcoming"))}</div>`
+        }
+      </div>
+    </section>`
+  }).join("");
+
+  const notesOpen=expandedHomeSections.has("notes");
+  const notesCard=`<section class="home-card">
+    <button class="home-toggle"
+            type="button"
+            data-home-toggle="notes"
+            aria-expanded="${notesOpen}">
+      <span>${esc(t("notes"))}</span>
+      <span class="home-chevron">⌄</span>
+    </button>
+    <div class="home-content" data-home-content="notes" ${notesOpen?"":"hidden"}>
+      <p class="block-help">${esc(t("globalNoteHelp"))}</p>
+      <textarea class="notes-global"
+                id="homeGlobalNote"
+                aria-label="${esc(t("notes"))}"></textarea>
+    </div>
+  </section>`;
+
+  $("#homeSections").innerHTML=listCards+notesCard;
+
+  const homeNote=$("#homeGlobalNote");
+  if(homeNote)homeNote.value=globalNote;
+}
+
+$("#homeSections").addEventListener("click",event=>{
+  const button=event.target.closest("[data-home-toggle]");
+  if(!button)return;
+
+  const type=button.dataset.homeToggle;
+  const content=document.querySelector(`[data-home-content="${type}"]`);
+  const willOpen=content.hidden;
+
+  content.hidden=!willOpen;
+  button.setAttribute("aria-expanded",String(willOpen));
+
+  if(willOpen)expandedHomeSections.add(type);
+  else expandedHomeSections.delete(type)
+});
+
+$("#homeSections").addEventListener("input",event=>{
+  if(event.target.id==="homeGlobalNote"){
+    globalNote=event.target.value;
+    localStorage.setItem(GLOBAL_NOTE_KEY,globalNote)
+  }
+});
+
+function weeksFor(month){
+  const [year,number]=month.split("-").map(Number);
+  const first=new Date(year,number-1,1,12);
+  let start;
+
+  if(month==="2027-01"){
+    start=new Date(2027,0,4,12)
+  }else{
+    start=new Date(first);
+    start.setDate(first.getDate()-((first.getDay()+6)%7))
+  }
+
+  const last=new Date(year,number,0,12);
+  const weeks=[];
+
+  while(start<=last){
+    const week=[];
+    for(let i=0;i<7;i++){
+      const day=new Date(start);
+      day.setDate(start.getDate()+i);
+      week.push(dateKey(day))
+    }
+    weeks.push(week);
+    start.setDate(start.getDate()+7)
+  }
+  return weeks
+}
+
+function firstDay(month){
+  const [year,number]=month.split("-").map(Number);
+  if(month==="2027-01")return "2027-01-04";
+  return dateKey(new Date(year,number-1,1,12))
+}
+
+function openSelectedMonth(){
+  activeMonth=chosenMonth;
+  selectedDate=firstDay(activeMonth);
+  selectedWeek=Math.max(0,weeksFor(activeMonth).findIndex(week=>week.includes(selectedDate)));
+  $("#home").hidden=true;
+  $("#monthPage").hidden=false;
+  renderMonth()
+}
+
+function renderMonth(){
+  if(!availableMonths().includes(activeMonth)){
+    showHome();
+    return
+  }
+
+  $("#monthHeading").textContent=monthName(activeMonth);
+  const weeks=weeksFor(activeMonth);
+  if(selectedWeek>=weeks.length)selectedWeek=weeks.length-1;
+
+  const week=weeks[selectedWeek]||[];
+  if(!week.includes(selectedDate)){
+    selectedDate=week.find(date=>monthKey(dateObj(date))===activeMonth)||week[0]
+  }
+
+  $("#weekSelect").innerHTML=weeks.map((_,index)=>
+    `<option value="${index}" ${index===selectedWeek?"selected":""}>${t("week")} ${index+1}</option>`
+  ).join("");
+
+  $("#dayTitle").textContent=fullDate(selectedDate);
+  $("#dayScroll").innerHTML=[...LIST_TYPES,"dailyNotes"].map(type=>`
+    <section class="day-block">
+      <h2 class="block-title">${esc(I18N[lang].types[type])}</h2>
+      <p class="block-help">${esc(t("dayHelp"))}</p>
+      <textarea class="day-entry"
+                data-day-entry="${type}"
+                data-date="${selectedDate}"
+                aria-label="${esc(I18N[lang].types[type])}">${esc(getSlot(selectedDate,type))}</textarea>
+      <div class="block-counter">${lang==="fr"?"Enregistré automatiquement":"Saved automatically"}</div>
+    </section>
+  `).join("");
+  $("#dayScroll").scrollTop=0
+}
+
+function moveDay(amount){
+  const week=weeksFor(activeMonth)[selectedWeek];
+  const index=Math.max(0,week.indexOf(selectedDate));
+  selectedDate=week[Math.max(0,Math.min(6,index+amount))];
+  renderMonth()
+}
+
+function selectDate(key){
+  const month=monthKey(dateObj(key));
+  if(!availableMonths().includes(month)){
+    toast(lang==="fr"?"Ce mois n’est pas disponible.":"This month is unavailable.");
+    return
+  }
+  activeMonth=chosenMonth=month;
+  selectedDate=key;
+  selectedWeek=Math.max(0,weeksFor(month).findIndex(week=>week.includes(key)));
+  $("#drawer").hidden=true;
+  $("#shade").hidden=true;
+  $("#home").hidden=true;
+  $("#monthPage").hidden=false;
+  renderMonth()
+}
+
+function renderMonthMenu(){
+  $("#menuMonths").innerHTML=availableMonths().map(month=>`
+    <div class="month-menu-row">
+      <button class="month-menu-name ${activeMonth===month?"current":""}"
+              data-open-month="${month}">${esc(monthName(month))}</button>
+      <input class="check" type="checkbox"
+             data-delete-month="${month}"
+             ${selectedMonthsToDelete.has(month)?"checked":""}
+             aria-label="${esc(monthName(month))}">
+    </div>
+  `).join("")
+}
+
+function renderEvents(type){
+  const today=localToday();
+  const dates=Object.keys(state.daily).filter(date=>
+    date>=today &&
+    state.daily[date]?.[type] &&
+    String(state.daily[date][type]).trim() &&
+    availableMonths().includes(monthKey(dateObj(date)))
+  ).sort();
+
+  if(!dates.length)return `<p class="no-data">${esc(t("noUpcoming"))}</p>`;
+
+  return dates.map(date=>`
+    <div class="summary-row">
+      <div class="summary-date">
+        ${esc(fullDate(date))}${date===today?` · ${esc(t("today"))}`:""}
+      </div>
+      <textarea class="summary-edit" data-day-entry="${type}" data-date="${date}">${esc(getSlot(date,type))}</textarea>
+      <button class="summary-open" data-open-date="${date}">
+        ${lang==="fr"?"Ouvrir ce jour":"Open this day"}
+      </button>
+    </div>
+  `).join("")
+}
+
+function renderMenuSections(){
+  $("#otherSections").innerHTML=LIST_TYPES.map(type=>`
+    <section class="menu-section">
+      <button class="section-toggle" data-section="${type}" aria-expanded="false">
+        <span class="arrow">›</span><span>${esc(I18N[lang].types[type])}</span>
+      </button>
+      <div class="section-panel" id="panel-${type}" hidden>
+        <div class="menu-date-jump">
+          <input type="date" data-jump-date="${type}" min="2027-01-04" max="2027-06-30">
+          <button data-go-date="${type}">${esc(t("goToDate"))}</button>
+        </div>
+        ${renderEvents(type)}
+      </div>
+    </section>
+  `).join("")+`
+    <section class="menu-section">
+      <button class="section-toggle" data-section="notes" aria-expanded="false">
+        <span class="arrow">›</span><span>${esc(t("notes"))}</span>
+      </button>
+      <div class="section-panel" id="panel-notes" hidden>
+        <p class="block-help">${esc(t("globalNoteHelp"))}</p>
+        <textarea class="notes-global" id="globalNote"></textarea>
+      </div>
+    </section>`;
+
+  $("#globalNote").value=globalNote
+}
+
+function openDrawer(){
+  document.querySelectorAll(".section-panel").forEach(panel=>panel.hidden=true);
+  document.querySelectorAll(".section-toggle").forEach(button=>button.setAttribute("aria-expanded","false"));
+  renderMonthMenu();
+  renderMenuSections();
+  $("#shade").hidden=false;
+  $("#drawer").hidden=false
+}
+
+function closeDrawer(){
+  $("#shade").hidden=true;
+  $("#drawer").hidden=true
+}
+
+function showHome(){
+  $("#monthPage").hidden=true;
+  $("#home").hidden=false;
+  renderMonthSelect();
+  renderHome()
+}
+
+function applyLanguage(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(element=>{
+    element.textContent=t(element.dataset.t)
+  });
+  document.querySelectorAll("[data-lang]").forEach(button=>{
+    button.classList.toggle("selected",button.dataset.lang===lang)
+  });
+  renderMonthSelect();
+  renderHome();
+
+  if(!$("#monthPage").hidden)renderMonth();
+
+  if(!$("#drawer").hidden){
+    renderMonthMenu();
+    renderMenuSections()
+  }
+}
+
+$("#homeMonth").onchange=event=>{chosenMonth=event.target.value};
+$("#openMonth").onclick=openSelectedMonth;
+$("#backHome").onclick=showHome;
+$("#menuOpen").onclick=openDrawer;
+$("#menuOpenMonth").onclick=openDrawer;
+$("#closeMenu").onclick=closeDrawer;
+$("#shade").onclick=closeDrawer;
+
+$("#weekSelect").onchange=()=>{
+  selectedWeek=Number($("#weekSelect").value);
+  const week=weeksFor(activeMonth)[selectedWeek];
+  selectedDate=week.find(date=>monthKey(dateObj(date))===activeMonth)||week[0];
+  renderMonth()
+};
+
+$("#prevDay").onclick=()=>moveDay(-1);
+$("#nextDay").onclick=()=>moveDay(1);
+
+$("#dayScroll").addEventListener("input",event=>{
+  const field=event.target.closest("[data-day-entry]");
+  if(!field)return;
+  setSlot(field.dataset.date,field.dataset.dayEntry,field.value)
+});
+
+let touchStart=null;
+$("#dayScroll").addEventListener("touchstart",event=>{
+  touchStart={x:event.changedTouches[0].clientX,y:event.changedTouches[0].clientY}
+},{passive:true});
+
+$("#dayScroll").addEventListener("touchend",event=>{
+  if(!touchStart)return;
+
+  const dx=event.changedTouches[0].clientX-touchStart.x;
+  const dy=event.changedTouches[0].clientY-touchStart.y;
+
+  if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)){
+    moveDay(dx<0?1:-1)
+  }else if(Math.abs(dy)>65&&Math.abs(dy)>Math.abs(dx)){
+    const blocks=[...$("#dayScroll").querySelectorAll(".day-block")];
+    const index=blocks.findIndex(block=>
+      block.getBoundingClientRect().top>=$("#dayScroll").getBoundingClientRect().top-5
+    );
+    const target=blocks[Math.max(0,Math.min(blocks.length-1,index+(dy<0?1:-1)))];
+    if(target)target.scrollIntoView({behavior:"smooth",block:"start"})
+  }
+  touchStart=null
+},{passive:true});
+
+$("#drawer").addEventListener("click",event=>{
+  const sectionButton=event.target.closest("[data-section]");
+  if(sectionButton){
+    const panel=$("#panel-"+sectionButton.dataset.section);
+    const willOpen=panel.hidden;
+
+    document.querySelectorAll(".section-panel").forEach(item=>item.hidden=true);
+    document.querySelectorAll(".section-toggle").forEach(item=>item.setAttribute("aria-expanded","false"));
+
+    panel.hidden=!willOpen;
+    sectionButton.setAttribute("aria-expanded",String(willOpen));
+
+    if(sectionButton.dataset.section==="notes"&&willOpen){
+      $("#globalNote").value=globalNote
+    }
+    return
+  }
+
+  const monthButton=event.target.closest("[data-open-month]");
+  if(monthButton){
+    activeMonth=chosenMonth=monthButton.dataset.openMonth;
+    selectedDate=firstDay(activeMonth);
+    selectedWeek=0;
+    $("#home").hidden=true;
+    $("#monthPage").hidden=false;
+    closeDrawer();
+    renderMonth();
+    return
+  }
+
+  const dateButton=event.target.closest("[data-open-date]");
+  if(dateButton){
+    selectDate(dateButton.dataset.openDate);
+    return
+  }
+
+  const goButton=event.target.closest("[data-go-date]");
+  if(goButton){
+    const input=$(`[data-jump-date="${goButton.dataset.goDate}"]`);
+    if(input.value)selectDate(input.value)
+  }
+});
+
+$("#drawer").addEventListener("input",event=>{
+  const checkbox=event.target.closest("[data-delete-month]");
+  if(checkbox){
+    checkbox.checked
+      ? selectedMonthsToDelete.add(checkbox.dataset.deleteMonth)
+      : selectedMonthsToDelete.delete(checkbox.dataset.deleteMonth);
+    return
+  }
+
+  const field=event.target.closest("[data-day-entry]");
+  if(field){
+    setSlot(field.dataset.date,field.dataset.dayEntry,field.value);
+    renderHome();
+    return
+  }
+
+  if(event.target.id==="globalNote"){
+    globalNote=event.target.value;
+    localStorage.setItem(GLOBAL_NOTE_KEY,globalNote)
+  }
+});
+
+$("#deleteMonths").onclick=()=>{
+  if(!selectedMonthsToDelete.size){
+    toast(lang==="fr"?"Sélectionne au moins un mois.":"Select at least one month.");
+    return
+  }
+  $("#confirmMonths").showModal()
+};
+
+$("#cancelMonthDelete").onclick=()=>$("#confirmMonths").close();
+
+$("#confirmMonthDelete").onclick=()=>{
+  const remove=new Set(selectedMonthsToDelete);
+  state.deletedMonths=[...new Set([...state.deletedMonths,...remove])];
+
+  Object.keys(state.daily).forEach(date=>{
+    if(remove.has(monthKey(dateObj(date))))delete state.daily[date]
+  });
+
+  selectedMonthsToDelete.clear();
+  save();
+  $("#confirmMonths").close();
+
+  if(!availableMonths().length)state.deletedMonths=[];
+  if(!availableMonths().includes(chosenMonth))chosenMonth=availableMonths()[0];
+  if(!availableMonths().includes(activeMonth))activeMonth=availableMonths()[0];
+
+  renderMonthSelect();
+  renderMonthMenu();
+  renderHome()
+};
+
+document.querySelectorAll("[data-lang]").forEach(button=>{
+  button.onclick=()=>{
+    lang=button.dataset.lang;
+    localStorage.setItem("planner-efp-language",lang);
+    applyLanguage()
+  }
+});
+
+seedIfNeeded();
+applyLanguage();
+renderMonthSelect();
+renderHome();
+
+if("serviceWorker"in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"))
+}
+</script>
+</body>
+</html>
