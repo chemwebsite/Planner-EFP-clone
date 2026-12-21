@@ -16,16 +16,9 @@
 @font-face{font-family:OpenSans;src:url("./fonts/OpenSans-Bold.ttf");font-weight:700}
 
 :root{
-  --cream:#fff8ee;
-  --paper:#fbf4e9;
-  --navy:#263d5a;
-  --blue:#405b78;
-  --soft-blue:#e9eef1;
-  --field:#eeece7;
-  --line:#d9d4cb;
-  --muted:#737b83;
-  --coral:#d77969;
-  --white:#fffdfa;
+  --cream:#fff8ee;--paper:#fbf4e9;--navy:#263d5a;--blue:#405b78;
+  --soft-blue:#e9eef1;--field:#eeece7;--line:#d9d4cb;
+  --muted:#737b83;--coral:#d77969;--white:#fffdfa
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--cream);color:var(--navy);font:16px/1.45 OpenSans,sans-serif}
@@ -52,8 +45,8 @@ h1{font-size:25px;margin:7px 0 12px}
 .home-card{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
 .home-toggle{
   display:flex;align-items:center;justify-content:space-between;width:100%;
-  padding:0;border:0;background:transparent;text-align:left;
-  color:var(--navy);font-size:18px;font-weight:700
+  padding:0;border:0;background:transparent;text-align:left;color:var(--navy);
+  font-size:18px;font-weight:700
 }
 .home-chevron{margin-left:10px;transition:transform .15s}
 .home-toggle[aria-expanded="true"] .home-chevron{transform:rotate(180deg)}
@@ -64,6 +57,13 @@ h1{font-size:25px;margin:7px 0 12px}
 .home-item-date{font-size:13px;font-weight:700}
 .home-item-text{white-space:pre-wrap}
 .home-empty{color:var(--muted);font-size:14px}
+.today-item{
+  display:block;width:100%;padding:9px 0;border:0;border-top:1px solid var(--line);
+  background:transparent;text-align:left
+}
+.today-item:first-child{border-top:0}
+.today-item strong{display:block;font-size:14px}
+.today-item span{display:block;white-space:pre-wrap}
 .month-heading{margin:2px 0 8px;font-size:25px;font-weight:700}
 .week-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}
 .week-controls select{min-width:125px;height:42px;padding:7px 10px;border:1px solid var(--line);border-radius:11px;background:var(--white)}
@@ -75,15 +75,15 @@ h1{font-size:25px;margin:7px 0 12px}
   scroll-snap-type:y mandatory;overscroll-behavior:contain;padding-bottom:12px
 }
 .day-block{
-  height:100%;min-height:100%;margin:0 0 12px;padding:15px;
-  border:1px solid var(--line);border-radius:16px;background:var(--white);
-  display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always
+  height:100%;min-height:100%;margin:0 0 12px;padding:15px;border:1px solid var(--line);
+  border-radius:16px;background:var(--white);display:flex;flex-direction:column;
+  scroll-snap-align:start;scroll-snap-stop:always
 }
 .block-title{margin:0 0 9px;font-size:18px}
 .block-help{margin:-4px 0 10px;color:var(--muted);font-size:13px}
 .day-entry{
-  flex:1;width:100%;min-height:210px;resize:none;padding:14px;
-  border:1px solid var(--line);border-radius:12px;background:var(--field);line-height:1.6
+  flex:1;width:100%;min-height:210px;resize:none;padding:14px;border:1px solid var(--line);
+  border-radius:12px;background:var(--field);line-height:1.6
 }
 .block-counter{margin-top:7px;color:var(--muted);font-size:12px;text-align:right}
 .shade{position:fixed;z-index:10;inset:0;background:#0005}
@@ -189,6 +189,7 @@ dialog::backdrop{background:#0006}
     <button data-lang="en">EN</button>
   </div>
   <div class="drawer-scroll">
+    <div id="todayMenuSection"></div>
     <section class="menu-section">
       <button class="section-toggle" data-section="months" aria-expanded="false">
         <span class="arrow">›</span><span data-t="months"></span>
@@ -216,9 +217,10 @@ const I18N={
 fr:{
   chooseMonth:"Choisis un mois",open:"Ouvrir",menu:"Menu",months:"Mois",
   deleteSelectedMonths:"Supprimer les mois sélectionnés",sure:"Es-tu sûr ?",back:"Retour",delete:"Supprimer",
+  today:"Aujourd’hui",todayEmpty:"Rien de prévu aujourd’hui.",
   courses:"Cours",homework:"Devoirs",exams:"Examens",internship:"Stages",
   todo:"Choses à faire",appointments:"Rdv",job:"Jobs",notes:"Notes",
-  noUpcoming:"Aucun élément à venir.",today:"Aujourd’hui",
+  noUpcoming:"Aucun élément à venir.",
   dayHelp:"Tu peux écrire directement dans cette case. Les changements sont enregistrés sur cet appareil.",
   globalNoteHelp:"Cette note globale est indépendante des notes quotidiennes.",
   types:{
@@ -226,15 +228,16 @@ fr:{
     todo:"Choses à faire",appointments:"Rdv",job:"Jobs",dailyNotes:"Note du jour"
   },
   weekday:["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],
-  monthNames:["janvier","février","mars","avril","mai","juin"],
-  week:"Semaine",goToDate:"Ouvrir",noEntries:"Aucune entrée pour l’instant."
+  monthNames:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],
+  week:"Semaine",goToDate:"Ouvrir"
 },
 en:{
   chooseMonth:"Choose a month",open:"Open",menu:"Menu",months:"Months",
   deleteSelectedMonths:"Delete selected months",sure:"Are you sure?",back:"Back",delete:"Delete",
+  today:"Today",todayEmpty:"Nothing planned for today.",
   courses:"Classes",homework:"Homework",exams:"Exams",internship:"Internships",
   todo:"Things to do",appointments:"Appointments",job:"Jobs",notes:"Notes",
-  noUpcoming:"Nothing upcoming.",today:"Today",
+  noUpcoming:"Nothing upcoming.",
   dayHelp:"Type directly into this box. Changes are saved on this device.",
   globalNoteHelp:"This global note is separate from daily notes.",
   types:{
@@ -242,15 +245,16 @@ en:{
     todo:"Things to do",appointments:"Appointments",job:"Jobs",dailyNotes:"Daily note"
   },
   weekday:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
-  monthNames:["January","February","March","April","May","June"],
-  week:"Week",goToDate:"Open",noEntries:"No entries yet."
+  monthNames:["January","February","March","April","May","June","July","August","September","October","November","December"],
+  week:"Week",goToDate:"Open"
 }};
 
-const MONTHS=["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06"];
+const MONTHS=["2026-12","2027-01","2027-02","2027-03","2027-04","2027-05","2027-06"];
 const LIST_TYPES=["courses","homework","exams","internship","todo","appointments","job"];
+const TODAY_TYPES=[...LIST_TYPES,"dailyNotes"];
 const DAILY_KEY="planner-efp-local-v1";
 const GLOBAL_NOTE_KEY="planner-efp-global-note-v1";
-const $=s=>document.querySelector(s);
+const $=selector=>document.querySelector(selector);
 
 let lang=localStorage.getItem("planner-efp-language")||"fr";
 let state;
@@ -265,6 +269,8 @@ let selectedDate="2027-01-04";
 let selectedWeek=0;
 let selectedMonthsToDelete=new Set();
 let expandedHomeSections=new Set();
+let expandedTodayHome=false;
+let expandedTodayMenu=false;
 let globalNote=localStorage.getItem(GLOBAL_NOTE_KEY)||"";
 
 const seededCourses={
@@ -368,10 +374,40 @@ function renderMonthSelect(){
   ).join("")
 }
 
+function todayItemsHTML(){
+  const today=localToday();
+  const items=[];
+
+  TODAY_TYPES.forEach(type=>{
+    const value=state.daily[today]?.[type];
+    if(value&&String(value).trim()){
+      items.push(`<button type="button" class="today-item" data-open-date="${today}">
+        <strong>${esc(I18N[lang].types[type])}</strong>
+        <span>${esc(value)}</span>
+      </button>`)
+    }
+  });
+
+  return items.length?items.join(""):`<div class="home-empty">${esc(t("todayEmpty"))}</div>`
+}
+
 function renderHome(){
   const today=localToday();
   $("#todayDate").textContent=
     `${lang==="fr"?"Aujourd’hui : ":"Today: "}${fullDate(today)}`;
+
+  const todayHomeCard=`<section class="home-card">
+    <button class="home-toggle"
+            type="button"
+            data-home-today-toggle
+            aria-expanded="${expandedTodayHome}">
+      <span>${esc(t("today"))}</span>
+      <span class="home-chevron">⌄</span>
+    </button>
+    <div class="home-content" id="homeTodayContent" ${expandedTodayHome?"":"hidden"}>
+      ${todayItemsHTML()}
+    </div>
+  </section>`;
 
   const listCards=LIST_TYPES.map(type=>{
     const dates=Object.keys(state.daily).filter(date=>
@@ -385,14 +421,9 @@ function renderHome(){
     const isOpen=expandedHomeSections.has(type);
 
     return `<section class="home-card">
-      <button class="home-toggle"
-              type="button"
-              data-home-toggle="${type}"
-              aria-expanded="${isOpen}">
-        <span>
-          ${esc(I18N[lang].types[type])}
-          ${todayHas?`<span class="today-label">${esc(t("today"))}</span>`:""}
-        </span>
+      <button class="home-toggle" type="button"
+              data-home-toggle="${type}" aria-expanded="${isOpen}">
+        <span>${esc(I18N[lang].types[type])}${todayHas?` <span class="today-label">${esc(t("today"))}</span>`:""}</span>
         <span class="home-chevron">⌄</span>
       </button>
       <div class="home-content" data-home-content="${type}" ${isOpen?"":"hidden"}>
@@ -409,35 +440,42 @@ function renderHome(){
 
   const notesOpen=expandedHomeSections.has("notes");
   const notesCard=`<section class="home-card">
-    <button class="home-toggle"
-            type="button"
-            data-home-toggle="notes"
-            aria-expanded="${notesOpen}">
+    <button class="home-toggle" type="button"
+            data-home-toggle="notes" aria-expanded="${notesOpen}">
       <span>${esc(t("notes"))}</span>
       <span class="home-chevron">⌄</span>
     </button>
     <div class="home-content" data-home-content="notes" ${notesOpen?"":"hidden"}>
       <p class="block-help">${esc(t("globalNoteHelp"))}</p>
-      <textarea class="notes-global"
-                id="homeGlobalNote"
-                aria-label="${esc(t("notes"))}"></textarea>
+      <textarea class="notes-global" id="homeGlobalNote" aria-label="${esc(t("notes"))}"></textarea>
     </div>
   </section>`;
 
-  $("#homeSections").innerHTML=listCards+notesCard;
-
-  const homeNote=$("#homeGlobalNote");
-  if(homeNote)homeNote.value=globalNote;
+  $("#homeSections").innerHTML=todayHomeCard+listCards+notesCard;
+  $("#homeGlobalNote").value=globalNote
 }
 
 $("#homeSections").addEventListener("click",event=>{
+  const todayButton=event.target.closest("[data-home-today-toggle]");
+  if(todayButton){
+    expandedTodayHome=!expandedTodayHome;
+    $("#homeTodayContent").hidden=!expandedTodayHome;
+    todayButton.setAttribute("aria-expanded",String(expandedTodayHome));
+    return
+  }
+
+  const openDate=event.target.closest("[data-open-date]");
+  if(openDate){
+    selectDate(openDate.dataset.openDate);
+    return
+  }
+
   const button=event.target.closest("[data-home-toggle]");
   if(!button)return;
 
   const type=button.dataset.homeToggle;
   const content=document.querySelector(`[data-home-content="${type}"]`);
   const willOpen=content.hidden;
-
   content.hidden=!willOpen;
   button.setAttribute("aria-expanded",String(willOpen));
 
@@ -519,9 +557,7 @@ function renderMonth(){
     <section class="day-block">
       <h2 class="block-title">${esc(I18N[lang].types[type])}</h2>
       <p class="block-help">${esc(t("dayHelp"))}</p>
-      <textarea class="day-entry"
-                data-day-entry="${type}"
-                data-date="${selectedDate}"
+      <textarea class="day-entry" data-day-entry="${type}" data-date="${selectedDate}"
                 aria-label="${esc(I18N[lang].types[type])}">${esc(getSlot(selectedDate,type))}</textarea>
       <div class="block-counter">${lang==="fr"?"Enregistré automatiquement":"Saved automatically"}</div>
     </section>
@@ -557,8 +593,7 @@ function renderMonthMenu(){
     <div class="month-menu-row">
       <button class="month-menu-name ${activeMonth===month?"current":""}"
               data-open-month="${month}">${esc(monthName(month))}</button>
-      <input class="check" type="checkbox"
-             data-delete-month="${month}"
+      <input class="check" type="checkbox" data-delete-month="${month}"
              ${selectedMonthsToDelete.has(month)?"checked":""}
              aria-label="${esc(monthName(month))}">
     </div>
@@ -578,15 +613,25 @@ function renderEvents(type){
 
   return dates.map(date=>`
     <div class="summary-row">
-      <div class="summary-date">
-        ${esc(fullDate(date))}${date===today?` · ${esc(t("today"))}`:""}
-      </div>
+      <div class="summary-date">${esc(fullDate(date))}${date===today?` · ${esc(t("today"))}`:""}</div>
       <textarea class="summary-edit" data-day-entry="${type}" data-date="${date}">${esc(getSlot(date,type))}</textarea>
       <button class="summary-open" data-open-date="${date}">
         ${lang==="fr"?"Ouvrir ce jour":"Open this day"}
       </button>
     </div>
   `).join("")
+}
+
+function renderTodayMenu(){
+  $("#todayMenuSection").innerHTML=`
+    <section class="menu-section">
+      <button class="section-toggle" data-section="today" aria-expanded="${expandedTodayMenu}">
+        <span class="arrow">›</span><span>${esc(t("today"))}</span>
+      </button>
+      <div class="section-panel" id="panel-today" ${expandedTodayMenu?"":"hidden"}>
+        ${todayItemsHTML()}
+      </div>
+    </section>`;
 }
 
 function renderMenuSections(){
@@ -597,7 +642,7 @@ function renderMenuSections(){
       </button>
       <div class="section-panel" id="panel-${type}" hidden>
         <div class="menu-date-jump">
-          <input type="date" data-jump-date="${type}" min="2027-01-04" max="2027-06-30">
+          <input type="date" data-jump-date="${type}" min="2026-12-01" max="2027-06-30">
           <button data-go-date="${type}">${esc(t("goToDate"))}</button>
         </div>
         ${renderEvents(type)}
@@ -613,13 +658,14 @@ function renderMenuSections(){
         <textarea class="notes-global" id="globalNote"></textarea>
       </div>
     </section>`;
-
   $("#globalNote").value=globalNote
 }
 
 function openDrawer(){
   document.querySelectorAll(".section-panel").forEach(panel=>panel.hidden=true);
   document.querySelectorAll(".section-toggle").forEach(button=>button.setAttribute("aria-expanded","false"));
+  expandedTodayMenu=false;
+  renderTodayMenu();
   renderMonthMenu();
   renderMenuSections();
   $("#shade").hidden=false;
@@ -652,6 +698,7 @@ function applyLanguage(){
   if(!$("#monthPage").hidden)renderMonth();
 
   if(!$("#drawer").hidden){
+    renderTodayMenu();
     renderMonthMenu();
     renderMenuSections()
   }
@@ -708,7 +755,8 @@ $("#dayScroll").addEventListener("touchend",event=>{
 $("#drawer").addEventListener("click",event=>{
   const sectionButton=event.target.closest("[data-section]");
   if(sectionButton){
-    const panel=$("#panel-"+sectionButton.dataset.section);
+    const section=sectionButton.dataset.section;
+    const panel=$("#panel-"+section);
     const willOpen=panel.hidden;
 
     document.querySelectorAll(".section-panel").forEach(item=>item.hidden=true);
@@ -717,9 +765,14 @@ $("#drawer").addEventListener("click",event=>{
     panel.hidden=!willOpen;
     sectionButton.setAttribute("aria-expanded",String(willOpen));
 
-    if(sectionButton.dataset.section==="notes"&&willOpen){
-      $("#globalNote").value=globalNote
-    }
+    if(section==="today")expandedTodayMenu=willOpen;
+    if(section==="notes"&&willOpen)$("#globalNote").value=globalNote;
+    return
+  }
+
+  const openDate=event.target.closest("[data-open-date]");
+  if(openDate){
+    selectDate(openDate.dataset.openDate);
     return
   }
 
@@ -727,17 +780,11 @@ $("#drawer").addEventListener("click",event=>{
   if(monthButton){
     activeMonth=chosenMonth=monthButton.dataset.openMonth;
     selectedDate=firstDay(activeMonth);
-    selectedWeek=0;
+    selectedWeek=Math.max(0,weeksFor(activeMonth).findIndex(week=>week.includes(selectedDate)));
     $("#home").hidden=true;
     $("#monthPage").hidden=false;
     closeDrawer();
     renderMonth();
-    return
-  }
-
-  const dateButton=event.target.closest("[data-open-date]");
-  if(dateButton){
-    selectDate(dateButton.dataset.openDate);
     return
   }
 
@@ -761,6 +808,7 @@ $("#drawer").addEventListener("input",event=>{
   if(field){
     setSlot(field.dataset.date,field.dataset.dayEntry,field.value);
     renderHome();
+    if(!$("#drawer").hidden)renderTodayMenu();
     return
   }
 
