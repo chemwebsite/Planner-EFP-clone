@@ -30,6 +30,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .page{width:min(100%,760px);min-height:100dvh;margin:auto;padding:14px 18px 24px}
 .topbar{display:flex;align-items:center;justify-content:space-between;min-height:42px}
+#home .topbar{justify-content:flex-end}
 .lang-switch{display:flex;gap:6px}
 .lang-switch button{padding:5px 10px;border:1px solid var(--navy);border-radius:8px;background:transparent}
 .lang-switch button.selected{background:var(--navy);color:#fff}
@@ -144,7 +145,6 @@ dialog::backdrop{background:#0006}
       <button data-lang="fr">FR</button>
       <button data-lang="en">EN</button>
     </div>
-    <button class="menu-open" id="menuOpen" aria-label="Menu">☰</button>
   </div>
   <header class="brand">
     <img class="logo" src="./images/logo%20planner%20efp.png" alt="Planner EFP">
@@ -397,12 +397,9 @@ function renderHome(){
     `${lang==="fr"?"Aujourd’hui : ":"Today: "}${fullDate(today)}`;
 
   const todayHomeCard=`<section class="home-card">
-    <button class="home-toggle"
-            type="button"
-            data-home-today-toggle
+    <button class="home-toggle" type="button" data-home-today-toggle
             aria-expanded="${expandedTodayHome}">
-      <span>${esc(t("today"))}</span>
-      <span class="home-chevron">⌄</span>
+      <span>${esc(t("today"))}</span><span class="home-chevron">⌄</span>
     </button>
     <div class="home-content" id="homeTodayContent" ${expandedTodayHome?"":"hidden"}>
       ${todayItemsHTML()}
@@ -442,8 +439,7 @@ function renderHome(){
   const notesCard=`<section class="home-card">
     <button class="home-toggle" type="button"
             data-home-toggle="notes" aria-expanded="${notesOpen}">
-      <span>${esc(t("notes"))}</span>
-      <span class="home-chevron">⌄</span>
+      <span>${esc(t("notes"))}</span><span class="home-chevron">⌄</span>
     </button>
     <div class="home-content" data-home-content="notes" ${notesOpen?"":"hidden"}>
       <p class="block-help">${esc(t("globalNoteHelp"))}</p>
@@ -631,7 +627,7 @@ function renderTodayMenu(){
       <div class="section-panel" id="panel-today" ${expandedTodayMenu?"":"hidden"}>
         ${todayItemsHTML()}
       </div>
-    </section>`;
+    </section>`
 }
 
 function renderMenuSections(){
@@ -692,9 +688,9 @@ function applyLanguage(){
   document.querySelectorAll("[data-lang]").forEach(button=>{
     button.classList.toggle("selected",button.dataset.lang===lang)
   });
+
   renderMonthSelect();
   renderHome();
-
   if(!$("#monthPage").hidden)renderMonth();
 
   if(!$("#drawer").hidden){
@@ -707,7 +703,6 @@ function applyLanguage(){
 $("#homeMonth").onchange=event=>{chosenMonth=event.target.value};
 $("#openMonth").onclick=openSelectedMonth;
 $("#backHome").onclick=showHome;
-$("#menuOpen").onclick=openDrawer;
 $("#menuOpenMonth").onclick=openDrawer;
 $("#closeMenu").onclick=closeDrawer;
 $("#shade").onclick=closeDrawer;

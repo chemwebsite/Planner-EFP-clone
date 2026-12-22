@@ -1,4 +1,4 @@
-const CACHE_NAME = "planner-efp-v6";
+const CACHE_NAME = "planner-efp-v7";
 
 const FILES_TO_CACHE = [
   "./",
