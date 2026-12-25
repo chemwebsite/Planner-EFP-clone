@@ -290,6 +290,7 @@ let chosenMonth="2027-01";
 let activeMonth="2027-01";
 let selectedDate="2027-01-04";
 let selectedWeek=0;
+let selectedDaySection="courses";
 let selectedMonthsToDelete=new Set();
 let expandedHomeSections=new Set();
 let expandedTodayHome=false;
@@ -461,7 +462,7 @@ function todayItemsHTML(){
   TODAY_TYPES.forEach(type=>{
     const value=state.daily[today]?.[type];
     if(value&&String(value).trim()){
-      items.push(`<button type="button" class="today-item" data-open-date="${today}">
+      items.push(`<button type="button" class="today-item" data-open-date="${today}" data-open-type="${type}">
         <strong>${esc(I18N[lang].types[type])}</strong>
         <span>${esc(value)}</span>
       </button>`)
@@ -542,7 +543,7 @@ $("#homeSections").addEventListener("click",event=>{
 
   const openDate=event.target.closest("[data-open-date]");
   if(openDate){
-    selectDate(openDate.dataset.openDate);
+    selectDate(openDate.dataset.openDate,openDate.dataset.openType||"courses");
     return
   }
 
@@ -630,7 +631,7 @@ function renderMonth(){
 
   $("#dayTitle").textContent=fullDate(selectedDate);
   $("#dayScroll").innerHTML=[...LIST_TYPES,"dailyNotes"].map(type=>`
-    <section class="day-block">
+    <section class="day-block" data-block-type="${type}">
       <h2 class="block-title">${esc(I18N[lang].types[type])}</h2>
       <p class="block-help">${esc(t("dayHelp"))}</p>
       <textarea class="day-entry" data-day-entry="${type}" data-date="${selectedDate}"
@@ -638,7 +639,13 @@ function renderMonth(){
       <div class="block-counter">${lang==="fr"?"Enregistré automatiquement":"Saved automatically"}</div>
     </section>
   `).join("");
-  $("#dayScroll").scrollTop=0
+
+  const targetBlock=$("#dayScroll").querySelector(`[data-block-type="${selectedDaySection}"]`);
+  if(targetBlock){
+    targetBlock.scrollIntoView({block:"start",behavior:"auto"});
+  }else{
+    $("#dayScroll").scrollTop=0
+  }
 }
 
 function moveDay(amount){
@@ -648,7 +655,7 @@ function moveDay(amount){
   renderMonth()
 }
 
-function selectDate(key){
+function selectDate(key,type="courses"){
   const month=monthKey(dateObj(key));
   if(!availableMonths().includes(month)){
     toast(lang==="fr"?"Ce mois n’est pas disponible.":"This month is unavailable.");
@@ -656,6 +663,7 @@ function selectDate(key){
   }
   activeMonth=chosenMonth=month;
   selectedDate=key;
+  selectedDaySection=LIST_TYPES.includes(type)||type==="dailyNotes"?type:"courses";
   selectedWeek=Math.max(0,weeksFor(month).findIndex(week=>week.includes(key)));
   $("#drawer").hidden=true;
   $("#shade").hidden=true;
@@ -691,7 +699,7 @@ function renderEvents(type){
     <div class="summary-row">
       <div class="summary-date">${esc(fullDate(date))}${date===today?` · ${esc(t("today"))}`:""}</div>
       <textarea class="summary-edit" data-day-entry="${type}" data-date="${date}">${esc(getSlot(date,type))}</textarea>
-      <button class="summary-open" data-open-date="${date}">
+      <button class="summary-open" data-open-date="${date}" data-open-type="${type}">
         ${lang==="fr"?"Ouvrir ce jour":"Open this day"}
       </button>
     </div>
@@ -856,7 +864,7 @@ $("#drawer").addEventListener("click",event=>{
 
   const openDate=event.target.closest("[data-open-date]");
   if(openDate){
-    selectDate(openDate.dataset.openDate);
+    selectDate(openDate.dataset.openDate,openDate.dataset.openType||"courses");
     return
   }
 
@@ -875,7 +883,7 @@ $("#drawer").addEventListener("click",event=>{
   const goButton=event.target.closest("[data-go-date]");
   if(goButton){
     const input=$(`[data-jump-date="${goButton.dataset.goDate}"]`);
-    if(input.value)selectDate(input.value)
+    if(input.value)selectDate(input.value,goButton.dataset.goDate)
   }
 });
 
