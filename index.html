@@ -121,6 +121,9 @@ h1{font-size:25px;margin:7px 0 12px}
 .summary-edit{width:100%;min-height:54px;margin-top:5px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--field);resize:vertical}
 .summary-open{margin-top:5px;border:0;background:transparent;color:var(--blue);text-decoration:underline}
 .notes-global{width:100%;min-height:180px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--field);resize:vertical}
+.backup-actions{display:grid;gap:8px;padding:0 0 12px}
+.backup-button{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--navy);border-radius:10px;background:var(--white);color:var(--navy);font-weight:700}
+.backup-help{margin:0 0 9px;color:var(--muted);font-size:13px}
 .no-data{color:var(--muted);font-size:14px}
 dialog{width:min(420px,calc(100% - 28px));border:0;border-radius:17px;padding:20px;background:var(--cream);color:var(--navy)}
 dialog::backdrop{background:#0006}
@@ -200,6 +203,19 @@ dialog::backdrop{background:#0006}
       </div>
     </section>
     <div id="otherSections"></div>
+    <section class="menu-section">
+      <button class="section-toggle" data-section="backup" aria-expanded="false">
+        <span class="arrow">›</span><span data-t="backup"></span>
+      </button>
+      <div class="section-panel" id="panel-backup" hidden>
+        <p class="backup-help" data-t="backupHelp"></p>
+        <div class="backup-actions">
+          <button type="button" class="backup-button" id="exportBackup" data-t="exportBackup"></button>
+          <button type="button" class="backup-button" id="importBackup" data-t="importBackup"></button>
+        </div>
+        <input id="backupFileInput" type="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
   </div>
 </aside>
 
@@ -208,6 +224,13 @@ dialog::backdrop{background:#0006}
   <div class="dialog-actions">
     <button class="btn-back" id="cancelMonthDelete" data-t="back"></button>
     <button class="btn-danger" id="confirmMonthDelete" data-t="delete"></button>
+  </div>
+</dialog>
+<dialog id="backupConfirm">
+  <p id="backupConfirmText" data-t="backupImportConfirm"></p>
+  <div class="dialog-actions">
+    <button type="button" class="btn-back" id="cancelBackupImport" data-t="back"></button>
+    <button type="button" class="btn-danger" id="confirmBackupImport" data-t="importBackup"></button>
   </div>
 </dialog>
 <div class="toast" id="toast" hidden></div>
@@ -229,7 +252,7 @@ fr:{
   },
   weekday:["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],
   monthNames:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],
-  week:"Semaine",goToDate:"Ouvrir"
+  week:"Semaine",goToDate:"Ouvrir",backup:"Sauvegarder",exportBackup:"Exporter",importBackup:"Importer",backupHelp:"L’import ajoute les contenus manquants sans effacer ce qui est déjà dans le planner.",backupExported:"Sauvegarde exportée.",backupImportConfirm:"Les contenus du fichier seront ajoutés sans effacer les contenus déjà présents. Les lignes identiques ne seront pas ajoutées une deuxième fois.",backupImported:"Sauvegarde importée : les contenus manquants ont été ajoutés.",backupInvalid:"Ce fichier ne semble pas être une sauvegarde valide de Planner EFP.",backupReadError:"Impossible de lire ce fichier."
 },
 en:{
   chooseMonth:"Choose a month",open:"Open",menu:"Menu",months:"Months",
@@ -246,7 +269,7 @@ en:{
   },
   weekday:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
   monthNames:["January","February","March","April","May","June","July","August","September","October","November","December"],
-  week:"Week",goToDate:"Open"
+  week:"Week",goToDate:"Open",backup:"Back up",exportBackup:"Export",importBackup:"Import",backupHelp:"Import adds missing content without deleting what is already in the planner.",backupExported:"Backup exported.",backupImportConfirm:"The file contents will be added without deleting existing content. Identical lines will not be added twice.",backupImported:"Backup imported: missing content has been added.",backupInvalid:"This does not look like a valid Planner EFP backup.",backupReadError:"This file could not be read."
 }};
 
 const MONTHS=["2026-12","2027-01","2027-02","2027-03","2027-04","2027-05","2027-06"];
@@ -357,6 +380,63 @@ function dataFor(key){
 }
 function getSlot(key,type){return dataFor(key)[type]||""}
 function setSlot(key,type,value){dataFor(key)[type]=value;save()}
+function exportBackup(){
+  try{
+    const backup={format:"planner-efp-backup",version:1,createdAt:new Date().toISOString(),data:{daily:JSON.parse(JSON.stringify(state.daily||{})),globalNote}};
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),link=document.createElement("a");
+    link.href=url;link.download="Planner-EFP-sauvegarde.json";
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);toast(t("backupExported"));
+  }catch(error){toast(t("backupReadError"))}
+}
+function mergeText(existing,incoming){
+  const current=String(existing||""),addition=String(incoming||"");
+  if(!addition.trim())return current;
+  if(!current.trim())return addition;
+  const normalizeLine=line=>line.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const known=new Set(current.split(/\r?\n/).map(normalizeLine).filter(Boolean));
+  const missing=addition.split(/\r?\n/).filter(line=>{
+    const key=normalizeLine(line);if(!key||known.has(key))return false;known.add(key);return true
+  });
+  return missing.length?current+"\n"+missing.join("\n"):current
+}
+function mergePlannerBackup(incoming){
+  let addedLines=0;
+  const allowedTypes=new Set(TODAY_TYPES);
+  for(const [date,slots] of Object.entries(incoming.daily||{})){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!slots||typeof slots!=="object"||Array.isArray(slots))continue;
+    if(!state.daily[date]||typeof state.daily[date]!=="object"||Array.isArray(state.daily[date]))state.daily[date]={};
+    for(const [type,value] of Object.entries(slots)){
+      if(!allowedTypes.has(type)||typeof value!=="string"||!value.trim())continue;
+      const before=String(state.daily[date][type]||"");
+      const after=mergeText(before,value);
+      if(after!==before){state.daily[date][type]=after;addedLines++}
+    }
+  }
+  const oldNote=globalNote;
+  globalNote=mergeText(globalNote,typeof incoming.globalNote==="string"?incoming.globalNote:"");
+  if(globalNote!==oldNote)localStorage.setItem(GLOBAL_NOTE_KEY,globalNote);
+  save();
+  renderHome();
+  if(!$("#monthPage").hidden)renderMonth();
+  return addedLines
+}
+let pendingPlannerBackup=null;
+function readPlannerBackup(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const backup=JSON.parse(String(reader.result||""));
+      if(backup?.format!=="planner-efp-backup"||backup.version!==1||!backup.data||!backup.data.daily||typeof backup.data.daily!=="object"||Array.isArray(backup.data.daily))throw new Error("invalid backup");
+      pendingPlannerBackup=backup.data;$("#backupConfirm").showModal()
+    }catch(error){toast(t("backupInvalid"))}
+    $("#backupFileInput").value=""
+  };
+  reader.onerror=()=>{toast(t("backupReadError"));$("#backupFileInput").value=""};
+  reader.readAsText(file)
+}
 
 function seedIfNeeded(){
   if(localStorage.getItem("planner-efp-seeded-v1"))return;
@@ -644,7 +724,7 @@ function renderMenuSections(){
         ${renderEvents(type)}
       </div>
     </section>
-  `).join("")+`
+  `).join()+`
     <section class="menu-section">
       <button class="section-toggle" data-section="notes" aria-expanded="false">
         <span class="arrow">›</span><span>${esc(t("notes"))}</span>
@@ -656,6 +736,15 @@ function renderMenuSections(){
     </section>`;
   $("#globalNote").value=globalNote
 }
+
+$("#exportBackup").onclick=exportBackup;
+$("#importBackup").onclick=()=>$("#backupFileInput").click();
+$("#backupFileInput").onchange=event=>readPlannerBackup(event.target.files[0]);
+$("#cancelBackupImport").onclick=()=>{$("#backupConfirm").close();pendingPlannerBackup=null};
+$("#confirmBackupImport").onclick=()=>{
+  if(pendingPlannerBackup){mergePlannerBackup(pendingPlannerBackup);pendingPlannerBackup=null;closeDrawer();toast(t("backupImported"))}
+  $("#backupConfirm").close()
+};
 
 function openDrawer(){
   document.querySelectorAll(".section-panel").forEach(panel=>panel.hidden=true);
